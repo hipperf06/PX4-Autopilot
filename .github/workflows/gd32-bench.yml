@@ -1,0 +1,42 @@
+name: GD32H757 bench
+on:
+  push:
+    branches: [feature/griffon-dev, codex/gd32h757-integration, main]
+    tags: ['gd32-bench-v*']
+  pull_request:
+    branches: [feature/griffon-dev, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-dev kconfig-frontends-nox genromfs gperf bison flex
+      - run: bash boards/gigadevice/gd32h757-start/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gd32h757-bench
+          path: build/gd32h757-bench/
+          if-no-files-found: error
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/gd32-bench-v')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: gd32h757-bench
+      - run: |
+          sha256sum -c SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "$GITHUB_REF_NAME" --notes "GD32H757ZM-START NSH attitude test only. No flight runtime." nuttx.* SHA256SUMS PX4_REVISION
+        env:
+          GH_TOKEN: ${{ github.token }}

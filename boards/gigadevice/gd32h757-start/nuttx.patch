@@ -1,0 +1,37 @@
+diff --git a/boards/arm/gd32h7/gd32h757zm-start/configs/nsh/defconfig b/boards/arm/gd32h7/gd32h757zm-start/configs/nsh/defconfig
+index 514b5d38..fa9a2002 100644
+--- a/boards/arm/gd32h7/gd32h757zm-start/configs/nsh/defconfig
++++ b/boards/arm/gd32h7/gd32h757zm-start/configs/nsh/defconfig
+@@ -52,7 +52,6 @@ CONFIG_GD32H7_DAC=y
+ CONFIG_GD32H7_RTC=y
+ CONFIG_RTC=y
+ CONFIG_RTC_DATETIME=y
+-CONFIG_GD32H7_PMU=y
+ CONFIG_GD32H7_CAN0=y
+ CONFIG_GD32H7_FMC=y
+ CONFIG_CAN=y
+diff --git a/boards/arm/gd32h7/gd32h757zm-start/scripts/Make.defs b/boards/arm/gd32h7/gd32h757zm-start/scripts/Make.defs
+index 2d756317..1a8bb710 100644
+--- a/boards/arm/gd32h7/gd32h757zm-start/scripts/Make.defs
++++ b/boards/arm/gd32h7/gd32h757zm-start/scripts/Make.defs
+@@ -42,7 +42,6 @@ LIBEXT = .a
+ RAWHEXT = .bin
+ FROMELF = $(OBJCOPY) -O binary
+ 
+-LDFLAGS += $(ARCHSCRIPT)
+ 
+ MKDEP = $(TOPDIR)/tools/mkdeps$(HOSTEXEEXT)
+ INCDIR = $(TOPDIR)/tools/incdir$(HOSTEXEEXT)
+diff --git a/boards/arm/gd32h7/gd32h757zm-start/src/Makefile b/boards/arm/gd32h7/gd32h757zm-start/src/Makefile
+index 317e19e3..5a73b567 100644
+--- a/boards/arm/gd32h7/gd32h757zm-start/src/Makefile
++++ b/boards/arm/gd32h7/gd32h757zm-start/src/Makefile
+@@ -24,7 +24,7 @@ include $(TOPDIR)/Make.defs
+ 
+ CSRCS = gd32h7xx_boot.c
+ 
+-ifeq ($(CONFIG_BOARD_LATE_INITIALIZE)$(CONFIG_BOARDCTL),y)
++ifneq ($(filter y,$(CONFIG_BOARD_LATE_INITIALIZE) $(CONFIG_BOARDCTL)),)
+ CSRCS += gd32h7xx_bringup.c
+ endif
+ 

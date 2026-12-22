@@ -1,0 +1,49 @@
+diff --git a/nshlib/nsh_fscmds.c b/nshlib/nsh_fscmds.c
+index 1c705be..c247ab3 100644
+--- a/nshlib/nsh_fscmds.c
++++ b/nshlib/nsh_fscmds.c
+@@ -25,6 +25,7 @@
+  ****************************************************************************/
+ 
+ #include <nuttx/config.h>
++#include <nuttx/lib/lib.h>
+ 
+ #include <sys/types.h>
+ #include <sys/ioctl.h>
+diff --git a/nshlib/nsh_parse.c b/nshlib/nsh_parse.c
+index 9b7b371..057727d 100644
+--- a/nshlib/nsh_parse.c
++++ b/nshlib/nsh_parse.c
+@@ -25,6 +25,7 @@
+  ****************************************************************************/
+ 
+ #include <nuttx/config.h>
++#include <nuttx/lib/lib.h>
+ 
+ #include <stdio.h>
+ #include <stdlib.h>
+diff --git a/nshlib/nsh_script.c b/nshlib/nsh_script.c
+index a0db4d6..8393b24 100644
+--- a/nshlib/nsh_script.c
++++ b/nshlib/nsh_script.c
+@@ -120,7 +120,7 @@ int nsh_script(FAR struct nsh_vtbl_s *vtbl, FAR const FAR char *cmd,
+ 
+       /* Open the file containing the script */
+ 
+-      vtbl->np.np_fd = open(fullpath, O_RDOK | O_CLOEXEC);
++      vtbl->np.np_fd = open(fullpath, O_RDONLY | O_CLOEXEC);
+       if (vtbl->np.np_fd < 0)
+         {
+           if (log)
+diff --git a/nshlib/nsh_timcmds.c b/nshlib/nsh_timcmds.c
+index a0952ac..441af3d 100644
+--- a/nshlib/nsh_timcmds.c
++++ b/nshlib/nsh_timcmds.c
+@@ -25,6 +25,7 @@
+  ****************************************************************************/
+ 
+ #include <nuttx/config.h>
++#include <nuttx/lib/lib.h>
+ 
+ #include <stdio.h>
+ #include <stdlib.h>
