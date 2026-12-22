@@ -11,6 +11,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [gd32h757-bench, griffon_gdpixhawk6c_bringup]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -19,11 +23,11 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-dev kconfig-frontends-nox genromfs gperf bison flex
-      - run: bash boards/gigadevice/gd32h757-start/build.sh
+      - run: bash boards/gigadevice/gd32h757-start/build.sh ${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
-          name: gd32h757-bench
-          path: build/gd32h757-bench/
+          name: ${{ matrix.target }}
+          path: build/${{ matrix.target }}/
           if-no-files-found: error
   release:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/gd32-bench-v')
@@ -33,10 +37,11 @@ jobs:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
-        with:
-          name: gd32h757-bench
       - run: |
-          sha256sum -c SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "$GITHUB_REF_NAME" --notes "GD32H757ZM-START NSH attitude test only. No flight runtime." nuttx.* SHA256SUMS PX4_REVISION
+          for board in gd32h757-bench griffon_gdpixhawk6c_bringup; do
+            (cd "$board" && sha256sum -c SHA256SUMS && test "$(cat TARGET)" = "$board" && test "$(cat PX4_REVISION)" = "$GITHUB_SHA")
+            tar czf "$board.tar.gz" "$board"
+          done
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "$GITHUB_REF_NAME" --notes "NSH bench firmware only. Choose the archive for your board. No flight runtime." gd32h757-bench.tar.gz griffon_gdpixhawk6c_bringup.tar.gz
         env:
           GH_TOKEN: ${{ github.token }}
